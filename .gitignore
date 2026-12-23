@@ -1,0 +1,12 @@
+# Training output that is not the recorded run in results/
+runs/
+*.keras
+
+# Python
+__pycache__/
+.venv/
+venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/

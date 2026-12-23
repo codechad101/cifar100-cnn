@@ -1,0 +1,34 @@
+name: train
+
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: Width of the network (1 is full size)
+        default: "0.5"
+      epochs:
+        description: Passes over the training images
+        default: "30"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      WIDTH: ${{ inputs.width }}
+      EPOCHS: ${{ inputs.epochs }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: lscpu | grep -E "Model name|^CPU\(s\)"
+      - run: python train.py --width "$WIDTH" --epochs "$EPOCHS" --output results
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: results
