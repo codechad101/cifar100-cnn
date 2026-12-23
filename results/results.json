@@ -1,0 +1,20 @@
+{
+  "test_top1": 0.634,
+  "test_top5": 0.8846,
+  "best_epoch": 29,
+  "parameters": 1859076,
+  "training_minutes": 39.8,
+  "options": {
+    "epochs": 30,
+    "width": 0.5,
+    "batch_size": 128,
+    "learning_rate": 0.002,
+    "seed": 0,
+    "limit": null
+  },
+  "versions": {
+    "python": "3.14.11",
+    "keras": "3.16.0",
+    "tensorflow": "2.22.1"
+  }
+}

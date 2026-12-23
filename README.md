@@ -2,12 +2,35 @@
 
 [![tests](https://github.com/codechad101/cifar100-cnn/actions/workflows/tests.yml/badge.svg)](https://github.com/codechad101/cifar100-cnn/actions/workflows/tests.yml)
 
-A convolutional network that sorts tiny colour photos (32 × 32 pixels) into 100 classes, from apples to worms. It is
-trained from scratch in Keras, on a free GitHub machine without a GPU.
+A convolutional network that sorts tiny colour photos (32 × 32 pixels) into 100 classes, from apples to worms. Trained
+from scratch in Keras for 40 minutes, on a free GitHub machine without a GPU, it gets 63.4% of the test photos right.
 
 ## Results
 
-The recorded run is training on GitHub Actions. Its results will replace this paragraph.
+| On the 10,000 test photos | Accuracy |
+|---|---|
+| The first guess is right | 63.4% |
+| The right class is among the first five guesses | 88.5% |
+| One blind guess, for comparison | 1.0% |
+
+This is one run of the network at half width, with 1.86 million parameters, for 30 epochs. It ran on
+[GitHub Actions](https://github.com/codechad101/cifar100-cnn/actions/runs/51281117356), on four virtual processors of an
+Intel Xeon Platinum 8370C. [`results/`](results) holds what it recorded: the history, the settings and the first five
+guesses for every test photo. The network at full width, with 7.37 million parameters, is not part of these results.
+
+![Accuracy after each of 30 epochs. Validation images reach 63% and training images 70%](figures/learning-curves.png)
+
+The best epoch was the 29th, with 63.1% of the validation images right.
+
+## What it gets wrong
+
+The 100 classes come in 20 groups of five, such as trees, people or large carnivores. Of the 3,660 mistakes, 31.9% stay
+inside the right group. Random mistakes would do that 4% of the time. The pairs that it mixes up most look alike:
+
+![The eight pairs of classes that are mixed up most, with examples. Maple tree and oak tree lead with 37 of 200 photos](figures/confusions.png)
+
+The easiest classes are orange (94%), wardrobe (91%) and road (90%). The hardest are all animals: otter (25%), mouse,
+possum and seal (31% each) and lizard (32%).
 
 ## Keeping the test honest
 

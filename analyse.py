@@ -29,6 +29,7 @@ def draw_learning_curves():
         axes.plot(epochs, accuracy, color=colour, linewidth=2, label=label)
     axes.set_title("Accuracy during training", loc="left", color=INK)
     axes.set_xlabel("Epoch", color=SOFT)
+    axes.set_xticks([1, *range(5, len(rows) + 1, 5)])
     axes.set_ylim(bottom=0)
     axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     axes.tick_params(colors=SOFT, length=0)
