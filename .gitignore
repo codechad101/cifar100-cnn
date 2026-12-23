@@ -1,4 +1,4 @@
-# Training output that is not the recorded run in results/
+# Training output that is not one of the recorded runs in results/
 runs/
 *.keras
 

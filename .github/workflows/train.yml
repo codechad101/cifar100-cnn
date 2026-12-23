@@ -27,8 +27,8 @@ jobs:
           python-version: "3.14"
       - run: pip install -r requirements.txt
       - run: lscpu | grep -E "Model name|^CPU\(s\)"
-      - run: python train.py --width "$WIDTH" --epochs "$EPOCHS" --output results
+      - run: python train.py --width "$WIDTH" --epochs "$EPOCHS"
       - uses: actions/upload-artifact@v7
         with:
           name: results
-          path: results
+          path: runs/latest

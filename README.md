@@ -3,34 +3,42 @@
 [![tests](https://github.com/codechad101/cifar100-cnn/actions/workflows/tests.yml/badge.svg)](https://github.com/codechad101/cifar100-cnn/actions/workflows/tests.yml)
 
 A convolutional network that sorts tiny colour photos (32 × 32 pixels) into 100 classes, from apples to worms. Trained
-from scratch in Keras for 40 minutes, on a free GitHub machine without a GPU, it gets 63.4% of the test photos right.
+from scratch in Keras for under two hours, on a free GitHub machine without a GPU, it gets 65.7% of the test photos
+right. At half width it needs only 40 minutes, and gets 63.4% right.
 
 ## Results
 
-| On the 10,000 test photos | Accuracy |
-|---|---|
-| The first guess is right | 63.4% |
-| The right class is among the first five guesses | 88.5% |
-| One blind guess, for comparison | 1.0% |
+The accuracy is measured on the 10,000 test photos:
 
-This is one run of the network at half width, with 1.86 million parameters, for 30 epochs. It ran on
-[GitHub Actions](https://github.com/codechad101/cifar100-cnn/actions/runs/51281117356), on four virtual processors of an
-Intel Xeon Platinum 8370C. [`results/`](results) holds what it recorded: the history, the settings and the first five
-guesses for every test photo. The network at full width, with 7.37 million parameters, is not part of these results.
+| Network | First guess right | Right class in the first five guesses | Parameters | Training time |
+|---|---|---|---|---|
+| Full width | 65.65% | 89.08% | 7.37 million | 111 minutes |
+| Half width | 63.40% | 88.46% | 1.86 million | 40 minutes |
+| Blind guessing | 1.00% | 5.00% | | |
 
-![Accuracy after each of 30 epochs. Validation images reach 63% and training images 70%](figures/learning-curves.png)
+Four times as many parameters bring 2.25 percentage points. Each network was trained once, so part of that difference
+may be chance.
 
-The best epoch was the 29th, with 63.1% of the validation images right.
+Both runs took 30 epochs on GitHub Actions, with [this workflow](.github/workflows/train.yml), on four virtual
+processors of an Intel Xeon Platinum. It was an 8573C for full width and an 8370C for half width, so the two times are
+only roughly comparable. [`results/`](results) holds what each run recorded: the history, the settings and the first
+five guesses for every test photo.
+
+![Accuracy after each of 30 epochs. At full width, validation images reach 64% and training images 73%. At half width they reach 63% and 70%](figures/learning-curves.png)
+
+The best epochs were the 28th at full width, with 64.4% of the validation images right, and the 29th at half width, with
+63.1%.
 
 ## What it gets wrong
 
-The 100 classes come in 20 groups of five, such as trees, people or large carnivores. Of the 3,660 mistakes, 31.9% stay
-inside the right group. Random mistakes would do that 4% of the time. The pairs that it mixes up most look alike:
+This part is about the network at full width. The 100 classes come in 20 groups of five, such as trees, people or large
+carnivores. Of its 3,435 mistakes, 33.0% stay inside the right group. Random mistakes would do that 4% of the time. The
+pairs that it mixes up most look alike:
 
-![The eight pairs of classes that are mixed up most, with examples. Maple tree and oak tree lead with 37 of 200 photos](figures/confusions.png)
+![The eight pairs of classes that are mixed up most, with examples. Girl and woman lead with 42 of 200 photos](figures/confusions.png)
 
-The easiest classes are orange (94%), wardrobe (91%) and road (90%). The hardest are all animals: otter (25%), mouse,
-possum and seal (31% each) and lizard (32%).
+The easiest classes are orange (95%), wardrobe (93%) and motorcycle (91%). The hardest are all animals: otter (26%),
+seal (30%), lizard (36%) and squirrel (37%).
 
 ## Keeping the test honest
 
@@ -38,9 +46,9 @@ CIFAR-100 has 50,000 training images and 10,000 test images. During training som
 the best, and it is tempting to use the test images for that. But then the test accuracy is the best of many tries on
 the same images, and comes out higher than the network deserves.
 
-Here 5,000 of the training images, 50 of each class, are set aside to choose the epoch. The test images are used once,
-after training. [`train()`](train.py) is never given them, and [a test](tests/test_train.py) checks that swapping them
-for others changes nothing in training.
+Here 5,000 of the training images, 50 of each class, are set aside to choose the epoch. The test images are used once
+per run, after training. [`train()`](train.py) is never given them, and [a test](tests/test_train.py) checks that
+swapping them for others changes nothing in training.
 
 ## The network
 
@@ -60,7 +68,8 @@ git clone https://github.com/codechad101/cifar100-cnn.git
 cd cifar100-cnn
 pip install -r requirements.txt
 python train.py --limit 2000 --epochs 1   # a quick check that everything works
-python train.py                           # the recorded settings
+python train.py                           # half width, as recorded
+python train.py --width 1                 # full width, as recorded
 python analyse.py                         # figures, from the files in results/
 ```
 

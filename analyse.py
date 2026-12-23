@@ -1,4 +1,4 @@
-"""Show how the recorded run learned and which classes it mixes up."""
+"""Show how the two recorded networks learned, and which classes the full-width one mixes up."""
 
 import csv
 from pathlib import Path
@@ -17,26 +17,30 @@ PAIRS, EXAMPLES = 8, 8
 
 
 def draw_learning_curves():
-    with open(RESULTS / "history.csv", newline="") as file:
-        rows = list(csv.DictReader(file))
-    epochs = range(1, len(rows) + 1)
-    figure, axes = plt.subplots(figsize=(8, 4), layout="constrained")
-    for column, label, colour in (
-        ("val_accuracy", "Validation images", BLUE),
-        ("accuracy", "Training images, augmented and with dropout", ORANGE),
-    ):
-        accuracy = [float(row[column]) for row in rows]
-        axes.plot(epochs, accuracy, color=colour, linewidth=2, label=label)
-    axes.set_title("Accuracy during training", loc="left", color=INK)
-    axes.set_xlabel("Epoch", color=SOFT)
-    axes.set_xticks([1, *range(5, len(rows) + 1, 5)])
-    axes.set_ylim(bottom=0)
-    axes.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    axes.tick_params(colors=SOFT, length=0)
-    axes.grid(axis="y", color=GRID)
-    axes.set_axisbelow(True)
-    axes.spines[:].set_visible(False)
-    axes.legend(frameon=False, loc="lower right", labelcolor=INK)
+    figure, panels = plt.subplots(
+        1, 2, figsize=(9, 4), sharey=True, layout="constrained", gridspec_kw={"wspace": 0.05}
+    )
+    for axes, width in zip(panels, ("full", "half"), strict=True):
+        with open(RESULTS / f"{width}-width" / "history.csv", newline="") as file:
+            rows = list(csv.DictReader(file))
+        epochs = range(1, len(rows) + 1)
+        for column, label, colour in (
+            ("val_accuracy", "Validation images", BLUE),
+            ("accuracy", "Training images, augmented and with dropout", ORANGE),
+        ):
+            accuracy = [float(row[column]) for row in rows]
+            axes.plot(epochs, accuracy, color=colour, linewidth=2, label=label)
+        axes.set_title(f"Accuracy during training, {width} width", loc="left", color=INK)
+        axes.set_xlabel("Epoch", color=SOFT)
+        axes.set_xticks([1, *range(5, len(rows) + 1, 5)])
+        axes.tick_params(colors=SOFT, length=0)
+        axes.grid(axis="y", color=GRID)
+        axes.set_axisbelow(True)
+        axes.spines[:].set_visible(False)
+    panels[0].set_ylim(bottom=0)
+    panels[0].yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    lines, labels = panels[0].get_legend_handles_labels()
+    figure.legend(lines, labels, loc="outside lower center", ncols=2, frameon=False, labelcolor=INK)
     figure.savefig(FIGURES / "learning-curves.png", dpi=160)
 
 
@@ -94,7 +98,7 @@ def draw_confusions(images, labels, predicted, names):
 def main():
     FIGURES.mkdir(exist_ok=True)
     names, superclasses = data.load_classes()
-    with np.load(RESULTS / "predictions.npz") as saved:
+    with np.load(RESULTS / "full-width" / "predictions.npz") as saved:
         labels, predicted = saved["labels"], saved["top5"][:, 0]
 
     groups = np.unique(superclasses, return_inverse=True)[1]
